@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo Secreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1ea;
+    --bg-glow: #fde8e4;
+    --surface: #ffffff;
+    --ink: #22212b;
+    --muted: #6b6878;
+    --line: #e6e0d8;
+    --accent: #c8372d;
+    --accent-ink: #ffffff;
+    --error: #b42318;
+    --box: #d64541;
+    --box-dark: #a82b28;
+    --ribbon: #f2c14e;
+    --paper: #fffaf0;
+    --paper-back: #f3ead9;
+    --paper-rule: rgba(70, 110, 190, .13);
+    --paper-ink: #2a2730;
+    --shadow: 0 10px 30px rgba(40, 20, 10, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13141c;
+      --bg-glow: #2a1a22;
+      --surface: #1d1f2b;
+      --ink: #f1f0f5;
+      --muted: #a3a1b3;
+      --line: #2f3142;
+      --accent: #e5534b;
+      --error: #ff8a80;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13141c;
+    --bg-glow: #2a1a22;
+    --surface: #1d1f2b;
+    --ink: #f1f0f5;
+    --muted: #a3a1b3;
+    --line: #2f3142;
+    --accent: #e5534b;
+    --error: #ff8a80;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg-glow), transparent 60%), var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow-x: hidden;
+  }
+  main { width: 100%; max-width: 480px; }
+  [hidden] { display: none !important; }
+
+  .banner {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .banner b { color: var(--ink); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    text-align: center;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .card h1 { font-size: 24px; margin: 0 0 6px; }
+  .card p { margin: 0 0 20px; color: var(--muted); }
+  .card .emoji { font-size: 44px; line-height: 1; margin-bottom: 10px; }
+
+  form { display: flex; flex-direction: column; gap: 10px; }
+  input {
+    font: inherit;
+    font-size: 17px; /* >=16px evita zoom automático no iPhone */
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+    letter-spacing: .05em;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: progress; }
+  button.ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    font-weight: 500;
+  }
+  .error { color: var(--error); font-size: 14px; min-height: 21px; margin: 0; }
+  .shake { animation: shake .4s; }
+  @keyframes shake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  /* ---------- cena ---------- */
+  .scene-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage {
+    position: relative;
+    width: 100%;
+    height: min(calc(100dvh - 150px), 680px);
+    min-height: 460px;
+  }
+  .tap-hint { color: var(--muted); font-size: 14px; margin: 0; min-height: 21px; }
+
+  /* celular: a cena ocupa a tela toda */
+  @media (max-width: 560px) {
+    body { padding: 8px 0 12px; justify-content: flex-start; }
+    main { max-width: none; }
+    .banner { margin: 0 12px 8px; }
+    .card { margin: 16px; }
+    .stage { height: calc(100dvh - 90px); min-height: 440px; }
+  }
+
+  .box-back, .box-front, .lid { position: absolute; left: 50%; cursor: pointer; }
+  .box-back {
+    width: 210px; margin-left: -105px; bottom: calc(var(--base, 0px) + 150px); height: 30px;
+    background: var(--box-dark);
+    border-radius: 6px 6px 0 0;
+    z-index: 1;
+  }
+  .box-front {
+    width: 210px; margin-left: -105px; bottom: calc(var(--base, 0px) + 20px); height: 150px;
+    background: linear-gradient(180deg, var(--box), var(--box-dark));
+    border-radius: 4px 4px 10px 10px;
+    box-shadow: 0 14px 24px rgba(0,0,0,.18);
+    z-index: 3;
+  }
+  .box-front::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 30px; margin-left: -15px;
+    background: var(--ribbon);
+  }
+  .lid {
+    width: 234px; margin-left: -117px; bottom: calc(var(--base, 0px) + 165px); height: 38px;
+    background: linear-gradient(180deg, #e25a55, var(--box));
+    border-radius: 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,.15);
+    z-index: 4;
+  }
+  .lid::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 30px; margin-left: -15px;
+    background: var(--ribbon);
+  }
+  .bow { position: absolute; left: 50%; top: -28px; width: 0; height: 0; }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 0;
+    width: 44px; height: 30px;
+    border: 9px solid var(--ribbon);
+    border-radius: 50%;
+  }
+  .bow::before { right: 0; transform: rotate(-20deg); }
+  .bow::after { left: 0; transform: rotate(20deg); }
+
+  /* tamanho do papel (--nw/--nh) é calculado pelo JS conforme a tela */
+  .note {
+    --nw: 300px; --nh: 420px;
+    position: absolute;
+    left: 50%; bottom: calc(var(--base, 0px) + 40px);
+    width: var(--nw); height: var(--nh);
+    margin-left: calc(var(--nw) / -2);
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    z-index: 2;
+  }
+  .note .half, .note .face {
+    position: absolute; left: 0; right: 0;
+    background:
+      var(--paper);
+  }
+  .note .half {
+    bottom: 0; height: 50%;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 12px 24px rgba(0,0,0,.18);
+  }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 50%;
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    transform: perspective(1400px) rotateX(-180deg);
+  }
+  .face { inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.front { border-radius: 10px 10px 0 0; }
+  .face.back {
+    transform: rotateX(180deg) translateZ(1px);
+    border-radius: 0 0 10px 10px;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 10px, rgba(200,55,45,.07) 10px 20px),
+      var(--paper-back);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+  }
+  .face.back span { transform: rotate(180deg); }
+
+  .content {
+    position: absolute; inset: 0;
+    padding: 24px 22px 18px;
+    color: var(--paper-ink);
+    display: flex; flex-direction: column;
+    opacity: 0;
+    transform: translateZ(3px);
+    pointer-events: none;
+    text-align: center;
+  }
+  .content.shown { pointer-events: auto; }
+  .content .label { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: #8a8494; margin: 0; }
+  .content .name {
+    font-family: "Caveat", "Segoe Print", cursive;
+    font-size: clamp(42px, calc(var(--nw) * .15), 64px);
+    line-height: 1.05;
+    color: #b8302a;
+    margin: 4px 0 10px;
+    overflow-wrap: anywhere;
+  }
+  .content hr { border: 0; border-top: 1px dashed #d8cfc0; width: 100%; margin: 0 0 10px; }
+  .content .wish-title { font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+  .content .wishes {
+    flex: 1; min-height: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    text-align: left;
+    white-space: pre-wrap;
+    tab-size: 3;
+    overflow-wrap: anywhere;
+    font-size: 16px; line-height: 30px;
+    background: repeating-linear-gradient(180deg, transparent 0 29px, var(--paper-rule) 29px 30px);
+    background-attachment: local;
+    margin: 0;
+    padding-right: 4px;
+  }
+
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+  .confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="demoBanner" hidden>🧪 <b>Modo demonstração</b>: a senha é <b>1234</b></div>
+
+  <!-- tela da senha -->
+  <section class="card" id="lockView" hidden>
+    <div class="emoji">🎄</div>
+    <h1 id="hello">Olá!</h1>
+    <p>Digite sua senha para descobrir seu amigo secreto.</p>
+    <form id="pwForm" autocomplete="off">
+      <input id="pw" type="password" placeholder="Sua senha" aria-label="Senha" required>
+      <p class="error" id="pwError" role="alert"></p>
+      <button id="pwBtn" type="submit">Abrir</button>
+    </form>
+  </section>
+
+  <!-- link inválido -->
+  <section class="card" id="badView" hidden>
+    <div class="emoji">😕</div>
+    <h1>Link inválido</h1>
+    <p>Este link parece incompleto. Peça ao organizador para enviar de novo.</p>
+  </section>
+
+  <!-- animação -->
+  <section class="scene-wrap" id="sceneView" hidden>
+    <div class="stage" id="stage">
+      <div class="box-back"></div>
+      <div class="note" id="note">
+        <div class="half"></div>
+        <div class="flap" id="flap">
+          <div class="face front"></div>
+          <div class="face back"><span>🎁</span></div>
+        </div>
+        <div class="content" id="content">
+          <p class="label">Você tirou</p>
+          <p class="name" id="resName"></p>
+          <hr>
+          <p class="wish-title">🎁 Lista de desejos</p>
+          <p class="wishes" id="resWishes"></p>
+        </div>
+      </div>
+      <div class="box-front"></div>
+      <div class="lid"><div class="bow"></div></div>
+    </div>
+    <p class="tap-hint" id="tapHint">Toque no presente para abrir</p>
+    <button class="ghost" id="againBtn" hidden>Ver animação de novo</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ---------- criptografia (PBKDF2 + AES-GCM) ----------
+  // ATENÇÃO: não mude nada aqui depois de enviar os links, ou eles param de abrir.
+  const ITER = 300000;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64u = {
+    to(buf) {
+      let s = '';
+      new Uint8Array(buf).forEach(b => s += String.fromCharCode(b));
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    },
+    from(str) {
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (str.length % 4) str += '=';
+      return Uint8Array.from(atob(str), c => c.charCodeAt(0));
+    }
+  };
+  // "15/03/1990", "15.03.1990" e "15031990" viram a mesma senha
+  const normPw = p => p.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  async function deriveKey(pw, salt) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(normPw(pw)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  // token = dono . salt . iv . conteúdo cifrado  (o nome do dono fica visível, o resultado não)
+  async function seal(dono, data, pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveKey(pw, salt), enc.encode(JSON.stringify(data)));
+    return [b64u.to(enc.encode(dono)), b64u.to(salt), b64u.to(iv), b64u.to(ct)].join('.');
+  }
+  function parse(token) {
+    const parts = token.split('.');
+    if (parts.length !== 4) throw new Error('formato');
+    const [dono, salt, iv, ct] = parts.map(b64u.from);
+    return { dono: dec.decode(dono), salt, iv, ct };
+  }
+  async function unseal(t, pw) {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.iv }, await deriveKey(pw, t.salt), t.ct);
+    return JSON.parse(dec.decode(plain));
+  }
+  window.AmigoSecreto = { seal };
+
+  // ---------- elementos ----------
+  const $ = id => document.getElementById(id);
+  const lockView = $('lockView'), sceneView = $('sceneView'), badView = $('badView');
+  const note = $('note'), flap = $('flap'), content = $('content');
+  const stage = $('stage');
+  const lid = stage.querySelector('.lid'), front = stage.querySelector('.box-front'), back = stage.querySelector('.box-back');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let token, playing = false, played = false;
+
+  async function init() {
+    let raw = location.hash.slice(1);
+    if (!raw || raw === 'demo') {
+      $('demoBanner').hidden = false;
+      raw = await seal('Maria', {
+        nome: 'Tia Ana',
+        lista: '• Livro "O Pequeno Príncipe" (edição ilustrada)\n• Caneca térmica\n• Chinelo nº 37\n• Qualquer chocolate meio amargo 🍫'
+      }, '1234');
+    }
+    try { token = parse(raw); } catch { badView.hidden = false; return; }
+    $('hello').textContent = `Olá, ${token.dono}!`;
+    lockView.hidden = false;
+    $('pw').focus();
+  }
+
+  $('pwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('pwBtn'), err = $('pwError');
+    btn.disabled = true; btn.textContent = 'Abrindo…'; err.textContent = '';
+    try {
+      const data = await unseal(token, $('pw').value);
+      $('resName').textContent = data.nome;
+      $('resWishes').textContent = data.lista && data.lista.trim() ? data.lista : 'Essa pessoa ainda não fez a lista. Capriche na surpresa! 😉';
+      $('pw').blur();
+      lockView.hidden = true;
+      sceneView.hidden = false;
+      layout();
+    } catch {
+      err.textContent = 'Senha incorreta. Tente de novo.';
+      lockView.classList.remove('shake'); void lockView.offsetWidth; lockView.classList.add('shake');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Abrir';
+    }
+  });
+
+  // ---------- geometria (adapta o papel ao tamanho da tela) ----------
+  // A caixa tem tamanho fixo (210px, topo a 170px do chão do palco). O papel aberto
+  // ocupa quase todo o palco; dobrado, ele é encolhido (g.s0) para caber dentro da caixa.
+  const g = { s0: .5, riseY: -150, finalY: -20 };
+  function layout() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const nw = Math.round(Math.min(W - 16, 440));
+    const celular = innerWidth <= 560;
+    const nh = Math.round(Math.min(H - 16, celular ? Infinity : 640));
+    // caixa (≈210px de altura com o laço) um pouco abaixo do centro do palco
+    const base = Math.max(0, Math.round((H / 2 - 125) * .8));
+    stage.style.setProperty('--base', base + 'px');
+    note.style.setProperty('--nw', nw + 'px');
+    note.style.setProperty('--nh', nh + 'px');
+    g.s0 = Math.min(140 / nw, 120 / (nh / 2));   // dobrado: no máx 140px de largura e 120px de altura
+    g.riseY = -150;                               // base do papel sobe de 40px para 190px (acima da caixa)
+    g.finalY = -((H - nh) / 2 - (base + 40));     // aberto: centralizado no palco
+    if (played && !playing) showFinal();
+    else if (!playing) note.style.transform = `scale(${g.s0})`;
+  }
+  let resizeTimer;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!sceneView.hidden) layout(); }, 120); });
+
+  // ---------- animação ----------
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  const anim = (el, kf, opt) => el.animate(kf, { fill: 'forwards', easing: ease, ...opt }).finished;
+  const flapT = deg => `perspective(1400px) rotateX(${deg}deg)`;
+
+  function reset() {
+    document.getAnimations().forEach(a => a.cancel());
+    note.style.zIndex = '';
+    note.style.transform = `scale(${g.s0})`;
+    content.classList.remove('shown');
+  }
+
+  function showFinal() {
+    document.getAnimations().forEach(a => a.cancel());
+    const set = (el, kf) => el.animate([kf], { fill: 'forwards', duration: 1 });
+    [lid, front, back].forEach(el => set(el, { opacity: 0 }));
+    note.style.zIndex = 5;
+    set(note, { transform: `translateY(${g.finalY}px) scale(1)` });
+    set(flap, { transform: flapT(0) });
+    set(content, { opacity: 1, transform: 'translateZ(3px)' });
+    content.classList.add('shown');
+  }
+
+  async function play() {
+    if (playing) return;
+    playing = true;
+    $('tapHint').textContent = '';
+    $('againBtn').hidden = true;
+    layout();
+    reset();
+
+    if (reduceMotion) {
+      showFinal();
+    } else {
+      const s0 = g.s0;
+      const wiggle = [0, -5, 5, -4, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` }));
+      await Promise.all([lid, front, back].map(el => el.animate(wiggle, { duration: 550 }).finished));
+
+      await anim(lid, [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(-70px,-130px) rotate(-28deg)', opacity: 0 }
+      ], { duration: 700 });
+
+      await anim(note, [
+        { transform: `translateY(0) scale(${s0})` },
+        { transform: `translateY(${g.riseY}px) scale(${s0})` }
+      ], { duration: 900 });
+
+      note.style.zIndex = 5;
+      [front, back].forEach(el => anim(el, [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(50px)', opacity: 0 }
+      ], { duration: 700, easing: 'ease-in' }));
+
+      await anim(note, [
+        { transform: `translateY(${g.riseY}px) scale(${s0})` },
+        { transform: `translateY(${g.finalY}px) scale(1)` }
+      ], { duration: 850 });
+
+      await anim(flap, [
+        { transform: flapT(-180) },
+        { transform: flapT(0) }
+      ], { duration: 1000, easing: 'cubic-bezier(.3,.7,.2,1)' });
+
+      await anim(content, [
+        { opacity: 0, transform: 'translateZ(3px) translateY(8px)' },
+        { opacity: 1, transform: 'translateZ(3px) translateY(0)' }
+      ], { duration: 500 });
+      content.classList.add('shown');
+      confetti();
+    }
+
+    $('againBtn').hidden = false;
+    playing = false;
+    played = true;
+  }
+
+  function confetti() {
+    const layer = document.createElement('div');
+    layer.className = 'confetti';
+    const colors = ['#d64541', '#f2c14e', '#2e9e6a', '#4a7bd8', '#ffffff'];
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[i % colors.length];
+      layer.appendChild(p);
+      const drift = (Math.random() - .5) * 160;
+      p.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${drift}px, 105vh) rotate(${Math.random() * 720}deg)`, opacity: .9 }
+      ], { duration: 1800 + Math.random() * 1600, delay: Math.random() * 400, easing: 'cubic-bezier(.3,.4,.6,1)', fill: 'forwards' });
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 4200);
+  }
+
+  [lid, front, back].forEach(el => el.addEventListener('click', () => { if (!played) play(); }));
+  $('againBtn').addEventListener('click', play);
+
+  init();
+})();
+</script>
+</body>
+</html>
